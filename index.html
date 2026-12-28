@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <title>Dropout — An interactive study by Group 74</title>
+  <link rel="canonical" href="https://zzhrayo.github.io/dropout-group74/">
+  <meta property="og:title" content="When does dropout help? An interactive study by Group 74">
+  <meta property="og:description" content="Watch the experiment and compare 80 training runs on UCI Digits across two training budgets.">
+  <meta property="og:image" content="https://zzhrayo.github.io/dropout-group74/media/poster.jpg">
+  <meta property="og:url" content="https://zzhrayo.github.io/dropout-group74/">
+  <meta name="description" content="Explore how dropout works, then compare 80 paired training configurations, two training budgets and individual predictions on UCI Digits. An independent study of the 2014 JMLR paper.">
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="studies.css">
+  <link rel="stylesheet" href="cases.css">
+  <link rel="stylesheet" href="video.css">
+  <script defer src="data/results.js"></script>
+  <script defer src="data/sizes.js"></script>
+  <script defer src="data/fixed_epochs.js"></script>
+  <script defer src="data/gallery.js"></script>
+  <script defer src="data/offline.js"></script>
+  <script defer src="site.js"></script>
+  <script defer src="studies.js"></script>
+  <script defer src="cases.js"></script>
+  <script defer src="media/film.js"></script>
+  <script defer src="video.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to the study</a>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="outbound" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+      <symbol id="again" viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6M4 10a8 8 0 0 1 14-3m2 7a8 8 0 0 1-14 3"/></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.4"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z" fill="currentColor"/></symbol>
+      <symbol id="doc" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+      <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    </defs>
+  </svg>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="#top" aria-label="Neural Lab home">
+        <img src="mark.svg" width="32" height="32" alt="">Neural Lab
+      </a>
+      <nav aria-label="Study sections" id="main-links">
+        <a href="#video">Video</a>
+        <a href="#method">Method</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#gallery">Predictions</a>
+        <a href="#errors">Errors</a>
+        <a href="#reproduce">Reproduce</a>
+      </nav>
+      <a class="repo-link" href="https://github.com/zzhrayo/dropout-group74" target="_blank" rel="noopener" aria-label="Group 74 project on GitHub, opens in a new tab">
+        <svg class="ico" aria-hidden="true"><use href="#code"/></svg> GitHub <svg class="ico" aria-hidden="true"><use href="#outbound"/></svg>
+      </a>
+      <button type="button" id="menu" aria-controls="main-links" aria-expanded="false" aria-label="Open navigation"><span></span><span></span></button>
+    </div>
+    <div class="read-progress" aria-hidden="true"></div>
+  </header>
+  <noscript>This interactive study needs JavaScript. All scripts and data are included locally. You can also <a href="research/replication.zip">download the experiment files</a>.</noscript>
+  <main id="main">
+    <section id="intro" aria-labelledby="paper-title">
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span>JMLR 2014</span><i></i>Interactive paper</div>
+          <h1 id="paper-title">Dropout</h1>
+          <p class="paper-sub">A Simple Way to Prevent Neural Networks from Overfitting</p>
+          <p class="paper-authors" aria-label="Paper authors">Nitish Srivastava, Geoffrey Hinton, Alex Krizhevsky,<br class="author-break"> Ilya Sutskever, and Ruslan Salakhutdinov</p>
+          <div class="actions">
+            <a class="action primary" id="watch-video" href="#video"><svg class="ico" aria-hidden="true"><use href="#play"/></svg>Watch video</a>
+            <a class="action outline" href="#experiments">Explore results <svg class="ico" aria-hidden="true"><use href="#down"/></svg></a>
+            <a class="paper-link" href="https://jmlr.org/papers/v15/srivastava14a.html" target="_blank" rel="noopener">Read the paper <svg class="ico" aria-hidden="true"><use href="#outbound"/></svg></a>
+          </div>
+          <p class="byline">Independent study by <strong>Group 74</strong> &nbsp;·&nbsp; 80 configurations on UCI Digits</p>
+        </div>
+        <figure class="network" id="sampler" aria-label="Interactive dropout demonstration">
+          <div class="sampler-top">
+            <div class="mode-select" role="group" aria-label="Network mode">
+              <button id="training" type="button" aria-pressed="true">Training</button>
+              <button id="inference" type="button" aria-pressed="false">Inference</button>
+            </div>
+            <div class="live-count"><i></i><span id="active">5 / 10 active</span></div>
+          </div>
+          <div class="net-stage">
+            <svg id="net" viewBox="0 0 560 298" role="img" aria-label="Six inputs, ten hidden units and three outputs. Crossed circles indicate dropped hidden units."></svg>
+            <div class="net-labels" aria-hidden="true"><span>Input</span><span>Hidden layer</span><span>Output</span></div>
+          </div>
+          <div class="sampler-controls">
+            <div class="rate-adjust">
+              <label for="rate">Dropout rate <output id="pct" for="rate">50%</output></label>
+              <input type="range" min="0" max="90" step="5" value="50" id="rate" aria-describedby="mask-description">
+            </div>
+            <div class="control-pair">
+              <button type="button" id="resample" title="Sample a new mask"><svg class="ico" aria-hidden="true"><use href="#again"/></svg><span>Resample</span></button>
+              <button type="button" id="pause-play" title="Pause animation" aria-label="Pause animation"><svg class="ico" aria-hidden="true"><use href="#pause"/></svg></button>
+            </div>
+            <div class="visually-hidden" id="mask-description">Each hidden unit is independently dropped with this probability. Sampling continues until paused.</div>
+          </div>
+        </figure>
+      </div>
+    </section>
+    <section class="chapter film" id="video" aria-labelledby="film-title">
+      <div class="wrap">
+        <div class="film-header">
+          <div>
+            <p class="eyebrow">Video <span></span> English captions</p>
+            <h2 id="film-title">Experiment walkthrough</h2>
+          </div>
+          <a class="film-download" href="media/dropout.mp4" target="_blank" rel="noopener"><span>Open MP4</span> <svg class="ico" aria-hidden="true"><use href="#outbound"/></svg></a>
+        </div>
+        <div class="film-stage">
+          <div>
+            <video id="film-player" aria-labelledby="film-title" controls playsinline preload="none" poster="media/poster.jpg" src="media/dropout.mp4" width="1920" height="1080">
+              <a href="media/dropout.mp4">Open the experiment video</a>
+            </video>
+            <p class="film-status" id="film-status" role="status" hidden></p>
+          </div>
+          <div class="film-index" hidden>
+            <div class="film-index-header">
+              <h3 id="film-chapters-title">Chapters</h3>
+              <span class="mono" aria-hidden="true"><span id="film-clock">0:00</span> / <span id="film-duration"></span></span>
+            </div>
+            <ol id="film-chapters" aria-labelledby="film-chapters-title"></ol>
+          </div>
+        </div>
+        <details class="math film-transcript" id="film-transcript" hidden>
+          <summary>Read the transcript</summary>
+          <div id="film-script"></div>
+        </details>
+      </div>
+    </section>
+    <section class="chapter method" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <div class="method-grid">
+          <div>
+            <p class="eyebrow">01 <span></span> Method</p>
+            <h2 id="method-title">Why switch neurons off?</h2>
+            <p class="prose">A model might recognize a handwritten 9 only when two features appear together: a loop and a downward stroke. If one stroke is faint, that shortcut can fail.</p>
+            <p class="prose">During training, dropout randomly silences hidden units. The remaining units must learn to work in different combinations. The ten units in the <a href="#sampler">simulation above</a> allow 1,024 possible masks, all sharing one set of weights.</p>
+            <p class="prose">At inference, all units participate. Our classifier has 128 hidden units. The diagram uses ten to make each connection visible.</p>
+          </div>
+          <div class="signal">
+            <div class="signal-top"><h3>Where does the signal go?</h3><span class="mono">h = 2</span></div>
+            <p>Change the drop rate to see how a single activation is scaled during training.</p>
+            <div class="signal-viz" aria-hidden="true" id="signal-viz"></div>
+            <div class="signal-labels"><span><i></i><span id="off-prob"></span> dropped</span><span><i></i><span id="on-prob"></span> retained</span></div>
+            <div class="signal-stats" aria-live="polite">
+              <div><small>Retained value</small><strong id="kept-value"></strong></div>
+              <div><small>Mean</small><strong>2.00</strong></div>
+              <div><small>Variance</small><strong id="variance"></strong></div>
+            </div>
+            <label class="signal-range">Dropout rate <input id="example-rate" type="range" min="0" max="90" step="5" value="50"><output for="example-rate" id="example-pct">50%</output></label>
+          </div>
+        </div>
+        <details class="math">
+          <summary>How does dropout preserve the expected activation?</summary>
+          <div class="detail-body">
+            <div><h3>Two conventions for probability</h3>
+              <p>In the paper, <var>p</var> is the probability of <em>keeping</em> a unit. On this page, <var>p</var> always means the probability of <em>dropping</em> it. We write the keep probability as <var>q = 1 − p</var>.</p>
+              <p>The paper scales outgoing weights by <var>q</var> at inference. We use inverted dropout. During training we divide surviving activations by <var>q</var>, then leave them unchanged at inference.</p>
+            </div>
+            <div><h3>Mean and variance</h3>
+              <p>For fixed activation <var>h</var>, a binary mask <var>m</var> equals 1 with probability <var>q</var>. The transmitted signal is <var>Y = mh / q</var>. Because <var>m² = m</var>, the first two moments give</p>
+              <div class="formula">E[Y] = h &nbsp; · &nbsp; E[Y²] = h² / q<br>Var(Y) = h²p / q</div>
+              <p>For <var>h = 2</var> and <var>p = 0.8</var>, a surviving unit sends 10. Its mean stays at 2 while its variance reaches 16. The gradient is multiplied by the same mask factor, so a dropped unit receives no gradient from that example.</p>
+            </div>
+          </div>
+          <p class="caveat">Preserving a unit’s mean does not guarantee identical predictions after nonlinear layers. The full network only approximates the average prediction over sampled subnetworks.</p>
+        </details>
+      </div>
+    </section>
+    <section class="chapter" id="experiments" aria-labelledby="experiment-title">
+      <div class="wrap">
+        <p class="eyebrow">02 <span></span> Experiments</p>
+        <h2 id="experiment-title">When does dropout help?</h2>
+        <p class="lead">We revisited <a href="https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf#page=18" target="_blank" rel="noopener">Figure 10 of the paper</a> on UCI Digits. On 300 training images, dropping 80% of hidden units improved test accuracy by 0.77 percentage points. Does that gain survive with more data or a longer training run?</p>
+        <div class="protocol">
+          <div><strong>4</strong><span>Training sizes</span></div><i>×</i>
+          <div><strong>4</strong><span>Dropout rates</span></div><i>×</i>
+          <div><strong>5</strong><span>Random seeds</span></div><i>=</i>
+          <div><strong>80</strong><span>Configurations</span></div>
+        </div>
+        <div id="budgets-app"></div>
+        <div class="reading-note">
+          <h3>Why the budget matters</h3>
+          <div><p>At 3,000 images, 1,000 updates cover only ten epochs. Dropping 80% of hidden units cost <strong>0.60 percentage points</strong> against the baseline. By epoch 100 the deficit had narrowed to <strong>0.13 points</strong>.</p>
+          <p>Both checkpoints come from the same training trajectory. At 300 images they coincide. Equalizing epochs changes the number of updates, so neither comparison can isolate the effect of data diversity alone.</p></div>
+        </div>
+        <details class="math">
+          <summary>How does this compare with the original paper?</summary>
+          <div class="detail-body">
+            <div><h3>Original study · MNIST</h3><p>Figure 10 compares test error as training sets grow from 100 to 50,000 images. The authors saw little benefit at the smallest sizes. The advantage grew and then declined. Their network had three hidden layers, with dropout on both input and hidden units.</p></div>
+            <div><h3>Group 74 · UCI Digits</h3><p>We measured test accuracy on 1,797 held-out digits. Our 64 → 128 ReLU → 10 network applies dropout only to the hidden layer. Its benefit varies with the rate and training budget. This is an independent experiment on another dataset, so the absolute scores are not directly comparable.</p></div>
+          </div>
+        </details>
+        <div id="learning">
+          <p class="eyebrow">Learning curves <span></span> 300 training images</p>
+          <h2>What happens during training?</h2>
+          <p class="lead">Follow the same 20 models over 100 epochs. The generalization gap is training accuracy minus test accuracy. A smaller gap can reflect better test performance, lower training accuracy, or both.</p>
+          <div id="curves-app"></div>
+          <details class="math">
+            <summary>Why can a model trained with dropout still fit the entire training set?</summary>
+            <p class="detail-text">We evaluate training accuracy with every hidden unit active. Even when random masks disrupt the network during training, the complete model can still memorize a small set of examples. At epoch 100, the five-seed mean gap fell from 8.24 points without dropout to 6.67 points at p = 0.8. Part of this change came from lower training accuracy.</p>
+            <p class="detail-text">At that checkpoint, p = 0.8 led p = 0.5 by only 0.09 points in mean test accuracy, while the standard deviation rose from 0.47 to 0.76 points. These five runs are too few to recommend one rate for every dataset.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section id="gallery" class="chapter" aria-labelledby="gallery-title">
+      <div class="wrap">
+        <p class="eyebrow">03 <span></span> Predictions</p>
+        <h2 id="gallery-title">One digit, two predictions</h2>
+        <p class="lead">Compare the same handwritten digit with and without dropout. Within a seed, both models start with the same training images, initial weights and batch order.</p>
+        <div id="gallery-app"></div>
+      </div>
+    </section>
+    <section id="errors" class="chapter" aria-labelledby="errors-title">
+      <div class="wrap">
+        <p class="eyebrow">04 <span></span> Error analysis</p>
+        <h2 id="errors-title">Which digits get confused?</h2>
+        <p class="lead">Choose a cell to inspect the images behind a prediction. The diagonal shows correct answers. Off-diagonal cells show which digits the classifier mistook for one another.</p>
+        <div id="errors-app"></div>
+      </div>
+    </section>
+    <section id="reproduce" class="chapter" aria-labelledby="reproduce-title">
+      <div class="wrap">
+        <p class="eyebrow">05 <span></span> Reproducibility</p>
+        <h2 id="reproduce-title">Run the study</h2>
+        <p class="lead">The kit includes the data, NumPy training scripts, reference results and a verification script. The page itself runs entirely in your browser.</p>
+        <div class="repro-grid">
+          <div class="downloads">
+            <a class="action primary" href="research/replication.zip" download>Download replication kit <svg class="ico" aria-hidden="true"><use href="#download"/></svg></a>
+            <div class="file-list">
+              <a href="research/budget_comparison.csv" download><span>Both training budgets <small>CSV · 80 rows</small></span><svg class="ico" aria-hidden="true"><use href="#download"/></svg></a>
+              <a href="research/original_80_runs.csv" download><span>Original 1,000-update results <small>CSV · 80 rows</small></span><svg class="ico" aria-hidden="true"><use href="#download"/></svg></a>
+              <a href="research/train.py" download><span>Original training script <small>Python</small></span><svg class="ico" aria-hidden="true"><use href="#download"/></svg></a>
+              <a href="research/compare_budgets.py" download><span>Budget comparison script <small>Python</small></span><svg class="ico" aria-hidden="true"><use href="#download"/></svg></a>
+            </div>
+          </div>
+          <div class="directions">
+            <h3>Reproduce both checkpoints</h3>
+            <p>Extract the kit into a new folder. Open a terminal there and run these commands with Python 3.12.</p>
+            <div class="terminal">
+              <div><span>Terminal</span><button data-copy="commands" type="button"><svg class="ico" aria-hidden="true"><use href="#copy"/></svg><span>Copy</span></button></div>
+              <pre id="commands">python -m pip install numpy==2.2.4
+mkdir run
+cd run
+python ../train.py ../digits.zip
+python ../compare_budgets.py ../digits.zip
+python ../export_epochs.py
+python ../verify.py .</pre>
+            </div>
+            <p class="fine">Training runs locally on the CPU. Small numerical differences can occur across environments.</p>
+          </div>
+        </div>
+        <details class="math">
+          <summary>Dataset, optimization and random seeds</summary>
+          <div class="detail-body">
+            <div><h3>Official UCI split</h3><p>We drew 15, 30, 120 or 300 images per class from 3,823 training examples and kept the entire 1,797-image test split. Each 8 × 8 image is flattened and divided by 16. Subsets of different sizes need not be nested.</p>
+            <p><a href="https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits" target="_blank" rel="noopener">UCI dataset</a> &nbsp;·&nbsp; <a href="research/digits.zip" download>Download split files</a></p></div>
+            <div><h3>Paired comparisons</h3><p>Seeds 0–4 control sampling, initialization and batch order. A separate generator seeded at 100–104 supplies the masks. We use He normal initialization for the hidden weights, standard deviation 1/√128 for the output weights and zero biases.</p>
+            <p>We minimize softmax cross-entropy with SGD, learning rate 0.1 and batches of 30. Accuracy is always measured with dropout switched off.</p></div>
+          </div>
+        </details>
+        <details class="math">
+          <summary>What can we infer from five seeds?</summary>
+          <p class="detail-text">A win means the model beat its paired baseline at the same budget and training size. Every run reuses the same test set. These results describe the observed runs, and cannot establish a universally best rate. Choosing a rate for a new task would require a validation set.</p>
+        </details>
+        <details class="math">
+          <summary>Credits, data provenance and citation</summary>
+          <div class="detail-body">
+            <div><h3>Independent study by Group 74</h3><p>Group 74 studied the original paper, built the NumPy classifier and designed the interactive website with assistance from Codex. This edition adds a fixed-epoch comparison, a linked error analysis and an animated film based on the experiment records. The film uses English narration and an original instrumental score generated with Sound. The <a href="https://github.com/thsingFU/Dropout-Project-Page" target="_blank" rel="noopener">public repository</a> contains the initial study.</p>
+              <p>The local data copy was checked against all 1,797 test images and labels in the original gallery. <a href="research/README.md" download>Download the replication notes</a> for provenance and checks.</p>
+            </div>
+            <div><h3>Original paper</h3>
+              <p>N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever and R. Salakhutdinov. <em>Dropout: A Simple Way to Prevent Neural Networks from Overfitting.</em> Journal of Machine Learning Research 15, 1929–1958 (2014).</p>
+              <p><a href="https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf" target="_blank" rel="noopener">Paper PDF</a> &nbsp;·&nbsp; <a href="https://www.cs.toronto.edu/~nitish/dropout/" target="_blank" rel="noopener">Authors’ resources</a> &nbsp;·&nbsp; <a href="paper.bib" download>BibTeX</a></p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-top">
+      <a class="brand" href="#top"><img src="mark.svg" width="27" height="27" alt="">Neural Lab</a>
+      <span>Group 74 &nbsp; / &nbsp; Independent course project</span>
+      <a href="#top">Back to top <svg class="ico" aria-hidden="true"><use href="#down"/></svg></a>
+    </div>
+    <div class="wrap foot-note">Data from E. Alpaydin and C. Kaynak, <a href="https://doi.org/10.24432/C50P49" target="_blank" rel="noopener">Optical Recognition of Handwritten Digits</a> (1998), UCI Machine Learning Repository. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</div>
+  </footer>
+</body>
+</html>
